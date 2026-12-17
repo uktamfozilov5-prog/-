@@ -28,7 +28,8 @@ router.post("/auth/netlify", async (req, res, next) => {
   try {
     const token = req.body.token || req.headers.authorization?.replace(/^Bearer\s+/i, "");
     if (!token) return res.status(401).json({ error: "Netlify session required" });
-    const identityUrl = (process.env.NETLIFY_IDENTITY_URL || "").replace(/\/$/, "");
+    const identityUrl = (process.env.NETLIFY_IDENTITY_URL ||
+      (process.env.NETLIFY_SITE_URL ? `${process.env.NETLIFY_SITE_URL.replace(/\/$/, "")}/.netlify/identity` : "")).replace(/\/$/, "");
     if (!identityUrl) return res.status(503).json({ error: "Netlify Identity is not configured" });
     const response = await fetch(`${identityUrl}/user`, {
       headers: { Authorization: `Bearer ${token}` }

@@ -23,7 +23,16 @@
         <p class="eyebrow">FULLHOUSE X</p>
         <h1>Вход в игру</h1>
         <p id="authDescription">Войдите через Netlify или откройте приложение из Telegram.</p>
-        <button id="netlifyLogin" class="primary">Войти или зарегистрироваться</button>
+        <button id="netlifyLogin" class="primary">Войти через Netlify</button>
+        <form id="netlifyForm" class="netlify-form">
+          <input id="netlifyName" type="text" maxlength="24" placeholder="Имя пользователя" autocomplete="nickname">
+          <input id="netlifyEmail" type="email" required placeholder="Email" autocomplete="email">
+          <input id="netlifyPassword" type="password" required minlength="6" placeholder="Пароль" autocomplete="current-password">
+          <div class="netlify-form-actions">
+            <button id="netlifySignup" type="button" class="secondary">Регистрация</button>
+            <button type="submit" class="primary">Войти</button>
+          </div>
+        </form>
       </div>
     </section>
 

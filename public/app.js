@@ -232,15 +232,67 @@ $("#netlifyLogin").addEventListener("click", () => {
     showNetlifyLogin("Netlify Identity не загрузился. Проверьте конфигурацию Netlify.");
     return;
   }
-  window.netlifyIdentity.open();
+  fetch("/.netlify/identity/settings")
+    .then(async response => {
+      const contentType = response.headers.get("content-type") || "";
+      if (!response.ok || !contentType.includes("application/json")) {
+        throw new Error("Netlify Identity не включён для этого сайта");
+      }
+      await response.json();
+      window.netlifyIdentity.init();
+      window.netlifyIdentity.open();
+    })
+    .catch(error => showNetlifyLogin(error.message));
+});
+
+async function netlifyRequest(path, body, asJson = false) {
+  const response = await fetch(`/.netlify/identity/${path}`, {
+    method: "POST",
+    headers: asJson
+      ? { "Content-Type": "application/json" }
+      : { "Content-Type": "application/x-www-form-urlencoded" },
+    body: asJson ? JSON.stringify(body) : new URLSearchParams(body)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.msg || data.error_description || data.error || "Ошибка Netlify Identity");
+  return data;
+}
+
+$("#netlifyForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  try {
+    const data = await netlifyRequest("token", {
+      grant_type: "password",
+      username: $("#netlifyEmail").value.trim(),
+      password: $("#netlifyPassword").value
+    });
+    await exchangeNetlifyToken(data.access_token);
+  } catch (error) {
+    showNetlifyLogin(error.message);
+  }
+});
+
+$("#netlifySignup").addEventListener("click", async () => {
+  try {
+    const email = $("#netlifyEmail").value.trim();
+    const password = $("#netlifyPassword").value;
+    if (!email || password.length < 6) throw new Error("Введите email и пароль длиной не менее 6 символов");
+    const data = await netlifyRequest("signup", {
+      email,
+      password,
+      data: { full_name: $("#netlifyName").value.trim() || email.split("@")[0] }
+    }, true);
+    if (data.access_token) {
+      await exchangeNetlifyToken(data.access_token);
+      return;
+    }
+    showNetlifyLogin("Регистрация создана. Подтвердите email, затем войдите.");
+  } catch (error) {
+    showNetlifyLogin(error.message);
+  }
 });
 
 if (window.netlifyIdentity) {
-  window.netlifyIdentity.init({
-    APIUrl: window.location.hostname === "localhost"
-      ? undefined
-      : `${window.location.origin}/.netlify/identity`
-  });
   window.netlifyIdentity.on("login", netlifyUser => {
     Promise.resolve(netlifyUser.jwt()).then(exchangeNetlifyToken).finally(() => window.netlifyIdentity.close());
   });

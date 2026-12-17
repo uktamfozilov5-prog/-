@@ -37,5 +37,7 @@ npx netlify-cli deploy --prod
 
 Включите Netlify Identity в настройках сайта и включите регистрацию. Добавьте используемый домен в разрешённые External URL.
 
+В Netlify откройте `Site configuration -> Identity -> Enable Identity`, затем `Registration preferences -> Open` для обычной регистрации. Для входа через email используйте встроенную форму приложения или Enable Identity Widget.
+
 Приложение использует REST и опрос стола на Netlify: полные WebSockets поддерживаются локальным сервером и на хостинге с persistent Node/WebSocket-сервисом. Для production-синхронизации используйте отдельный Node-сервис для Socket.IO или Netlify Partner-провайдера WebSockets.
 

@@ -40,8 +40,10 @@ export function verifyHttpToken(req, res, next) {
 }
 
 async function verifyNetlifyIdentity(token) {
-  if (!process.env.NETLIFY_IDENTITY_URL) throw new Error("Netlify Identity is not configured");
-  const response = await fetch(`${process.env.NETLIFY_IDENTITY_URL.replace(/\/$/, "")}/user`, {
+  const identityUrl = (process.env.NETLIFY_IDENTITY_URL ||
+    (process.env.NETLIFY_SITE_URL ? `${process.env.NETLIFY_SITE_URL.replace(/\/$/, "")}/.netlify/identity` : "")).replace(/\/$/, "");
+  if (!identityUrl) throw new Error("Netlify Identity is not configured");
+  const response = await fetch(`${identityUrl}/user`, {
     headers: { Authorization: `Bearer ${token}` }
   });
   if (!response.ok) throw new Error("Invalid Netlify Identity token");

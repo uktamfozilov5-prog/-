@@ -1,10 +1,29 @@
 import { Router } from "express";
 import { issueToken, verifyTelegramInitData, verifyHttpToken } from "../middleware/auth.js";
+import { createAccount, loginAccount } from "../gameEngine/accountStore.js";
 
 const router = Router();
 
 router.get("/health", (req, res) => res.json({ ok: true }));
 router.get("/auth/me", verifyHttpToken, (req, res) => res.json({ user: req.user }));
+
+router.post("/auth/register", (req, res, next) => {
+  try {
+    const user = createAccount(req.body.username, req.body.password);
+    res.status(201).json({ token: issueToken(user), user });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/auth/login", (req, res, next) => {
+  try {
+    const user = loginAccount(req.body.username, req.body.password);
+    res.json({ token: issueToken(user), user });
+  } catch (error) {
+    next(error);
+  }
+});
 
 router.post("/auth/telegram", (req, res, next) => {
   try {

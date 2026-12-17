@@ -32,13 +32,26 @@ async function api(path, options = {}) {
 
 async function authenticate() {
   if (!window.Telegram?.WebApp) {
-    showTelegramLogin();
+    if (token) {
+      try {
+        const result = await api("/api/auth/me");
+        user = result.user;
+        await finishAuthentication();
+        return;
+      } catch {
+        token = null;
+        user = null;
+        localStorage.removeItem("poker_token");
+        localStorage.removeItem("poker_user");
+      }
+    }
+    showAccountLogin();
     return;
   }
   window.Telegram.WebApp.ready();
   const initData = window.Telegram.WebApp.initData;
   if (!initData) {
-    showTelegramLogin();
+    showAccountLogin();
     return;
   }
   try {
@@ -47,7 +60,7 @@ async function authenticate() {
     user = result.user;
     await finishAuthentication();
   } catch (error) {
-    showTelegramLogin(error.message);
+    showAccountLogin(error.message);
   }
 }
 
@@ -62,7 +75,7 @@ async function finishAuthentication() {
   notify(`Вход выполнен как ${user.username || user.displayName}`);
 }
 
-function showTelegramLogin(errorMessage) {
+function showAccountLogin(errorMessage) {
   token = null;
   user = null;
   localStorage.removeItem("poker_token");
@@ -201,6 +214,35 @@ async function openLinkedRoom() {
     $("#joinForm").dispatchEvent(new Event("submit", { cancelable: true }));
   }
 }
+
+async function submitAccount(path) {
+  const username = $("#accountUsername").value.trim();
+  const password = $("#accountPassword").value;
+  if (!username || !password) return notify("Введите никнейм и пароль");
+  try {
+    const result = await api(`/api/auth/${path}`, {
+      method: "POST",
+      body: JSON.stringify({ username, password })
+    });
+    token = result.token;
+    user = result.user;
+    await finishAuthentication();
+    await openLinkedRoom();
+  } catch (error) {
+    notify(error.message);
+  }
+}
+
+$("#accountForm").addEventListener("submit", event => {
+  event.preventDefault();
+  submitAccount("login");
+});
+
+$("#accountRegister").addEventListener("click", () => submitAccount("register"));
+
+$("#accountUsername").addEventListener("input", event => {
+  event.target.value = event.target.value.replace(/[^a-zA-Z0-9_]/g, "").slice(0, 24);
+});
 
 authenticate().then(() => {
   if (token && user) openLinkedRoom();

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>FullHouse X</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="ambient"></div>
+  <header>
+    <div class="brand"><span class="brand-mark">♠</span><span>FULLHOUSE <b>X</b></span></div>
+    <div class="header-actions">
+      <span id="connection" class="status connecting"><i></i>Подключение</span>
+      <button id="profileButton" class="avatar" aria-label="Профиль">P</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="authScreen" class="auth-screen panel">
+      <div class="auth-card">
+        <span class="brand-mark auth-mark">♠</span>
+        <p class="eyebrow">FULLHOUSE X</p>
+        <h1>Вход в игру</h1>
+        <p id="authDescription">Войдите через Netlify или откройте приложение из Telegram.</p>
+        <button id="netlifyLogin" class="primary">Войти или зарегистрироваться</button>
+      </div>
+    </section>
+
+    <section id="lobby" class="lobby panel hidden">
+      <div class="lobby-copy">
+        <p class="eyebrow">PRIVATE TEXAS HOLD'EM</p>
+        <h1>Собери друзей за<br><span>чёрно-красным столом</span></h1>
+        <p>Приватные комнаты Texas Hold'em. За столом только реальные игроки.</p>
+      </div>
+      <div class="lobby-actions">
+        <button id="createRoom" class="primary">Создать комнату</button>
+        <form id="joinForm" class="join-row">
+          <input id="roomCode" maxlength="6" placeholder="ID КОМНАТЫ" aria-label="ID комнаты">
+          <button type="submit">Войти по ID</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="room" class="game hidden">
+      <aside class="game-panel">
+        <div class="room-heading">
+          <div><small>КОМНАТА</small><strong id="roomCodeLabel">------</strong></div>
+          <button id="copyInvite" title="Скопировать приглашение">↗</button>
+        </div>
+        <div class="dealer-card">
+          <div class="dealer-orb">AI</div>
+          <div><b>ИИ-дилер</b><small id="dealerComment">Ждём игроков...</small></div>
+        </div>
+        <div class="controls">
+          <button id="startGame" class="primary">Начать игру</button>
+          <button id="copyRoomId" class="secondary">Скопировать ID комнаты</button>
+          <button id="inviteTelegram" class="secondary">Пригласить в Telegram</button>
+        </div>
+      </aside>
+
+      <div class="table-wrap">
+        <div class="table">
+          <div class="rail"></div>
+          <div class="table-content">
+            <div id="phase" class="phase">PRE-FLOP</div>
+            <div id="community" class="community"></div>
+            <div class="pot"><small>БАНК</small><strong id="pot">0</strong></div>
+            <div id="seats" class="seats"></div>
+          </div>
+        </div>
+        <div id="actionBar" class="action-bar hidden">
+          <button data-action="fold" class="secondary">Фолд</button>
+          <button id="checkCall" data-action="check" class="secondary">Чек</button>
+          <label class="bet-control"><input id="betAmount" type="range" min="10" max="500" value="50"><b id="betValue">50</b></label>
+          <button data-action="raise" class="primary">Рейз</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

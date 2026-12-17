@@ -37,3 +37,5 @@ npx netlify-cli deploy --prod
 
 Приложение использует REST и опрос стола на Netlify: полные WebSockets поддерживаются локальным сервером и на хостинге с persistent Node/WebSocket-сервисом. Для production-синхронизации используйте отдельный Node-сервис для Socket.IO или Netlify Partner-провайдера WebSockets.
 
+Основной логотип приложения находится в `public/Gemini_Generated_Image_d73f165582c1ac20.png` и подключён через `#siteLogo` в `public/index.html`.
+

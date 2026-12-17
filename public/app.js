@@ -202,10 +202,6 @@ async function openLinkedRoom() {
   }
 }
 
-$("#telegramLogin").addEventListener("click", () => {
-  window.open("https://telegram.org/", "_blank", "noopener,noreferrer");
-});
-
 authenticate().then(() => {
   if (token && user) openLinkedRoom();
 });

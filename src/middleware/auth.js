@@ -21,33 +21,9 @@ export function verifyHttpToken(req, res, next) {
     const decoded = jwt.verify(header.slice(7), getJwtSecret());
     req.user = decoded;
     next();
-  } catch (jwtError) {
-    verifyNetlifyIdentity(header.slice(7))
-      .then(user => {
-        req.user = {
-          id: `netlify:${user.id}`,
-          displayName: user.user_metadata?.full_name || user.user_metadata?.username || user.email || "Player",
-          username: user.user_metadata?.username ? `@${String(user.user_metadata.username).replace(/^@/, "")}` : null,
-          avatarUrl: user.user_metadata?.avatar_url || user.avatar_url || null,
-          provider: "netlify",
-          name: user.user_metadata?.full_name || user.user_metadata?.username || user.email || "Player",
-          email: user.email
-        };
-        next();
-      })
-      .catch(() => res.status(401).json({ error: "Invalid or expired session" }));
+  } catch {
+    res.status(401).json({ error: "Invalid or expired session" });
   }
-}
-
-async function verifyNetlifyIdentity(token) {
-  const identityUrl = (process.env.NETLIFY_IDENTITY_URL ||
-    (process.env.NETLIFY_SITE_URL ? `${process.env.NETLIFY_SITE_URL.replace(/\/$/, "")}/.netlify/identity` : "")).replace(/\/$/, "");
-  if (!identityUrl) throw new Error("Netlify Identity is not configured");
-  const response = await fetch(`${identityUrl}/user`, {
-    headers: { Authorization: `Bearer ${token}` }
-  });
-  if (!response.ok) throw new Error("Invalid Netlify Identity token");
-  return response.json();
 }
 
 export function verifySocketToken(token) {

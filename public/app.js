@@ -31,35 +31,23 @@ async function api(path, options = {}) {
 }
 
 async function authenticate() {
+  if (!window.Telegram?.WebApp) {
+    showTelegramLogin();
+    return;
+  }
+  window.Telegram.WebApp.ready();
+  const initData = window.Telegram.WebApp.initData;
+  if (!initData) {
+    showTelegramLogin();
+    return;
+  }
   try {
-    if (window.Telegram?.WebApp) {
-      window.Telegram.WebApp.ready();
-      const initData = window.Telegram.WebApp.initData;
-      if (initData) {
-        const result = await api("/api/auth/telegram", { method: "POST", body: JSON.stringify({ initData }) });
-        token = result.token;
-        user = result.user;
-        await finishAuthentication();
-        return;
-      }
-    }
-    if (token) {
-      try {
-        const result = await api("/api/auth/me");
-        user = result.user;
-        localStorage.setItem("poker_user", JSON.stringify(user));
-        await finishAuthentication();
-        return;
-      } catch {
-        token = null;
-        user = null;
-        localStorage.removeItem("poker_token");
-        localStorage.removeItem("poker_user");
-      }
-    }
-    showNetlifyLogin();
+    const result = await api("/api/auth/telegram", { method: "POST", body: JSON.stringify({ initData }) });
+    token = result.token;
+    user = result.user;
+    await finishAuthentication();
   } catch (error) {
-    showNetlifyLogin(error.message);
+    showTelegramLogin(error.message);
   }
 }
 
@@ -74,9 +62,11 @@ async function finishAuthentication() {
   notify(`Вход выполнен как ${user.username || user.displayName}`);
 }
 
-function showNetlifyLogin(errorMessage) {
+function showTelegramLogin(errorMessage) {
   token = null;
   user = null;
+  localStorage.removeItem("poker_token");
+  localStorage.removeItem("poker_user");
   $("#authScreen").classList.remove("hidden");
   $("#lobby").classList.add("hidden");
   $("#room").classList.add("hidden");
@@ -212,96 +202,9 @@ async function openLinkedRoom() {
   }
 }
 
-async function exchangeNetlifyToken(netlifyToken) {
-  try {
-    const result = await api("/api/auth/netlify", {
-      method: "POST",
-      body: JSON.stringify({ token: netlifyToken })
-    });
-    token = result.token;
-    user = result.user;
-    await finishAuthentication();
-    await openLinkedRoom();
-  } catch (error) {
-    showNetlifyLogin(error.message);
-  }
-}
-
-$("#netlifyLogin").addEventListener("click", () => {
-  if (!window.netlifyIdentity) {
-    showNetlifyLogin("Netlify Identity не загрузился. Проверьте конфигурацию Netlify.");
-    return;
-  }
-  fetch("/.netlify/identity/settings")
-    .then(async response => {
-      const contentType = response.headers.get("content-type") || "";
-      if (!response.ok || !contentType.includes("application/json")) {
-        throw new Error("Netlify Identity не включён для этого сайта");
-      }
-      await response.json();
-      window.netlifyIdentity.init();
-      window.netlifyIdentity.open();
-    })
-    .catch(error => showNetlifyLogin(error.message));
+$("#telegramLogin").addEventListener("click", () => {
+  window.open("https://telegram.org/", "_blank", "noopener,noreferrer");
 });
-
-async function netlifyRequest(path, body, asJson = false) {
-  const response = await fetch(`/.netlify/identity/${path}`, {
-    method: "POST",
-    headers: asJson
-      ? { "Content-Type": "application/json" }
-      : { "Content-Type": "application/x-www-form-urlencoded" },
-    body: asJson ? JSON.stringify(body) : new URLSearchParams(body)
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.msg || data.error_description || data.error || "Ошибка Netlify Identity");
-  return data;
-}
-
-$("#netlifyForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  try {
-    const data = await netlifyRequest("token", {
-      grant_type: "password",
-      username: $("#netlifyEmail").value.trim(),
-      password: $("#netlifyPassword").value
-    });
-    await exchangeNetlifyToken(data.access_token);
-  } catch (error) {
-    showNetlifyLogin(error.message);
-  }
-});
-
-$("#netlifySignup").addEventListener("click", async () => {
-  try {
-    const email = $("#netlifyEmail").value.trim();
-    const password = $("#netlifyPassword").value;
-    if (!email || password.length < 6) throw new Error("Введите email и пароль длиной не менее 6 символов");
-    const data = await netlifyRequest("signup", {
-      email,
-      password,
-      data: { full_name: $("#netlifyName").value.trim() || email.split("@")[0] }
-    }, true);
-    if (data.access_token) {
-      await exchangeNetlifyToken(data.access_token);
-      return;
-    }
-    showNetlifyLogin("Регистрация создана. Подтвердите email, затем войдите.");
-  } catch (error) {
-    showNetlifyLogin(error.message);
-  }
-});
-
-if (window.netlifyIdentity) {
-  window.netlifyIdentity.on("login", netlifyUser => {
-    Promise.resolve(netlifyUser.jwt()).then(exchangeNetlifyToken).finally(() => window.netlifyIdentity.close());
-  });
-  window.netlifyIdentity.on("logout", () => {
-    localStorage.removeItem("poker_token");
-    localStorage.removeItem("poker_user");
-    showNetlifyLogin();
-  });
-}
 
 authenticate().then(() => {
   if (token && user) openLinkedRoom();

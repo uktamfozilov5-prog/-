@@ -1,8 +1,16 @@
 {
+  "version": 2,
   "buildCommand": "npm run build",
-  "outputDirectory": "public",
-  "rewrites": [
-    { "source": "/api/:path*", "destination": "/api" },
-    { "source": "/(.*)", "destination": "/index.html" }
+  "builds": [
+    { "src": "api/index.js", "use": "@vercel/node" },
+    { "src": "public/**", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/api(?:/.*)?", "dest": "/api/index.js" },
+    { "src": "/styles\\.css", "dest": "/styles.css" },
+    { "src": "/app\\.js", "dest": "/app.js" },
+    { "src": "/Gemini_Generated_Image_d73f165582c1ac20\\.png", "dest": "/Gemini_Generated_Image_d73f165582c1ac20.png" },
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "/public/index.html" }
   ]
 }

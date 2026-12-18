@@ -147,7 +147,7 @@ function cardHtml(card, back = false) {
 
 function render() {
   if (!state) return;
-  $("#roomCodeLabel").textContent = roomCode;
+  $("#roomCodeLabel").textContent = "АКТИВНА";
   $("#community").innerHTML = state.community.map(card => cardHtml(card)).join("");
   $("#pot").textContent = state.pot;
   const phaseNames = { waiting: "ОЖИДАНИЕ", preflop: "PRE-FLOP", flop: "FLOP", turn: "TURN", river: "RIVER", showdown: "SHOWDOWN" };
@@ -173,7 +173,6 @@ function render() {
   const waiting = state.phase === "waiting" && state.players.length < 2;
   $("#startGame").disabled = waiting;
   $("#startGame").textContent = waiting ? "Waiting for 2nd player" : "Start Game";
-  $("#copyRoomId").classList.toggle("hidden", !waiting);
   $("#inviteTelegram").classList.toggle("hidden", !waiting);
 }
 
@@ -194,6 +193,22 @@ async function openRoom(code) {
   clearInterval(pollTimer);
   pollTimer = setInterval(refreshRoom, 1800);
 }
+
+function leaveRoom() {
+  clearInterval(pollTimer);
+  pollTimer = null;
+  roomCode = null;
+  state = null;
+  sessionStorage.removeItem("poker_room");
+  localStorage.removeItem("poker_room");
+  const url = new URL(location.href);
+  url.searchParams.delete("room");
+  history.replaceState(null, "", url);
+  $("#room").classList.add("hidden");
+  $("#lobby").classList.remove("hidden");
+}
+
+$("#leaveRoom").addEventListener("click", leaveRoom);
 
 async function refreshRoom() {
   if (!roomCode) return;
@@ -251,10 +266,6 @@ $("#copyInvite").addEventListener("click", async () => {
   const url = `${location.origin}${location.pathname}?room=${roomCode}`;
   await navigator.clipboard?.writeText(url);
   notify("Ссылка скопирована");
-});
-$("#copyRoomId").addEventListener("click", async () => {
-  await navigator.clipboard?.writeText(roomCode);
-  notify("ID комнаты скопирован");
 });
 $("#inviteTelegram").addEventListener("click", () => {
   const url = `${location.origin}${location.pathname}?room=${roomCode}`;

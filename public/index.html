@@ -45,7 +45,7 @@
       <div class="lobby-actions">
         <button id="createRoom" class="primary">Создать комнату</button>
         <form id="joinForm" class="join-row">
-          <input id="roomCode" maxlength="6" placeholder="ID КОМНАТЫ" aria-label="ID комнаты">
+          <input id="roomCode" type="text" value="" maxlength="6" placeholder="КОД КОМНАТЫ" aria-label="Код комнаты" autocomplete="off">
           <button type="submit">Войти по ID</button>
         </form>
       </div>
@@ -60,6 +60,7 @@
         <div class="dealer-card">
           <div class="dealer-orb">AI</div>
           <div><b>Baby John</b><small id="dealerComment">Waiting for players...</small></div>
+          <button id="dealerRoomCode" class="dealer-room-code" type="button" title="Копировать код комнаты" hidden></button>
         </div>
         <div class="how-to-play">
           <h3>Как играть</h3>

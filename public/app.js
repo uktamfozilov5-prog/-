@@ -4,6 +4,7 @@ let user = JSON.parse(localStorage.getItem("poker_user") || "null");
 let roomCode = null;
 let state = null;
 let pollTimer = null;
+const productionUrl = "https://full-housex.vercel.app";
 
 const connection = $("#connection");
 const toast = $("#toast");
@@ -32,6 +33,7 @@ async function api(path, options = {}) {
 }
 
 async function authenticate() {
+  $("#roomCode").value = "";
   let webApp = window.Telegram?.WebApp;
   for (let attempt = 0; !webApp && attempt < 40; attempt++) {
     await new Promise(resolve => setTimeout(resolve, 100));
@@ -189,6 +191,8 @@ async function openRoom(code) {
   history.replaceState(null, "", url);
   $("#lobby").classList.add("hidden");
   $("#room").classList.remove("hidden");
+  $("#dealerRoomCode").textContent = roomCode;
+  $("#dealerRoomCode").hidden = false;
   await refreshRoom();
   clearInterval(pollTimer);
   pollTimer = setInterval(refreshRoom, 1800);
@@ -204,6 +208,8 @@ function leaveRoom() {
   const url = new URL(location.href);
   url.searchParams.delete("room");
   history.replaceState(null, "", url);
+  $("#roomCode").value = "";
+  $("#dealerRoomCode").hidden = true;
   $("#room").classList.add("hidden");
   $("#lobby").classList.remove("hidden");
 }
@@ -235,7 +241,15 @@ $("#joinForm").addEventListener("submit", async event => {
   try {
     const result = await api(`/api/rooms/${encodeURIComponent(code.toUpperCase())}/join`, { method: "POST", body: "{}" });
     await openRoom(result.code);
-  } catch (error) { notify(error.message); }
+  } catch (error) {
+    $("#roomCode").value = "";
+    const url = new URL(location.href);
+    if (url.searchParams.get("room")) {
+      url.searchParams.delete("room");
+      history.replaceState(null, "", url);
+    }
+    notify(error.message);
+  }
 });
 
 $("#startGame").addEventListener("click", async () => {
@@ -262,22 +276,26 @@ $("#betAmount").addEventListener("input", event => $("#betValue").textContent = 
 $("#roomCode").addEventListener("input", event => {
   event.target.value = event.target.value.toUpperCase().replace(/[^A-Z]/g, "").replace(/[IO]/g, "").slice(0, 6);
 });
+$("#dealerRoomCode").addEventListener("click", async () => {
+  await navigator.clipboard?.writeText(roomCode);
+  notify("Код комнаты скопирован");
+});
 $("#copyInvite").addEventListener("click", async () => {
-  const url = `${location.origin}${location.pathname}?room=${roomCode}`;
+  const url = `${productionUrl}/?room=${roomCode}`;
   await navigator.clipboard?.writeText(url);
   notify("Ссылка скопирована");
 });
 $("#inviteTelegram").addEventListener("click", () => {
-  const url = `${location.origin}${location.pathname}?room=${roomCode}`;
+  const url = `${productionUrl}/?room=${roomCode}`;
   const text = `Присоединяйся к FullHouse X: ${roomCode}`;
   window.open(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
 });
 
 async function openLinkedRoom() {
-  const code = new URL(location.href).searchParams.get("room") || sessionStorage.getItem("poker_room") || localStorage.getItem("poker_room");
+  const code = new URL(location.href).searchParams.get("room");
   if (code) {
     const normalizedCode = code.toUpperCase();
-    $("#roomCode").value = normalizedCode;
+    $("#roomCode").value = "";
     $("#joinForm").dispatchEvent(new Event("submit", { cancelable: true }));
   }
 }

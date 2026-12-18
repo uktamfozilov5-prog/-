@@ -23,6 +23,7 @@ function notify(message) {
 async function api(path, options = {}) {
   const response = await fetch(path, {
     ...options,
+    credentials: "include",
     headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers },
   });
   const data = await response.json().catch(() => ({}));
@@ -32,26 +33,21 @@ async function api(path, options = {}) {
 
 async function authenticate() {
   if (!window.Telegram?.WebApp) {
-    if (token) {
-      try {
-        const result = await api("/api/auth/me");
-        user = result.user;
-        await finishAuthentication();
-        return;
-      } catch {
-        token = null;
-        user = null;
-        localStorage.removeItem("poker_token");
-        localStorage.removeItem("poker_user");
-      }
+    try {
+      const result = await api("/api/auth/me");
+      token = localStorage.getItem("poker_token");
+      user = result.user;
+      await finishAuthentication();
+    } catch {
+      showAuthenticationError("Откройте приложение через Telegram");
     }
-    showAccountLogin();
     return;
   }
   window.Telegram.WebApp.ready();
+  window.Telegram.WebApp.expand();
   const initData = window.Telegram.WebApp.initData;
   if (!initData) {
-    showAccountLogin();
+    showAuthenticationError("Telegram initData недоступен");
     return;
   }
   try {
@@ -59,23 +55,34 @@ async function authenticate() {
     token = result.token;
     user = result.user;
     await finishAuthentication();
+    await openLinkedRoom();
   } catch (error) {
-    showAccountLogin(error.message);
+    showAuthenticationError(error.message);
   }
 }
 
 async function finishAuthentication() {
   localStorage.setItem("poker_token", token);
   localStorage.setItem("poker_user", JSON.stringify(user));
-  $("#profileButton").textContent = (user.username || user.displayName || "P").replace(/^@/, "").charAt(0).toUpper;
-  $("#profileButton").title = user.username || user.displayName || "";
+  const label = user.username || user.displayName || user.first_name || "Telegram";
+  $("#profileButton").replaceChildren();
+  if (user.avatarUrl) {
+    const avatar = document.createElement("img");
+    avatar.src = user.avatarUrl;
+    avatar.alt = label;
+    avatar.referrerPolicy = "no-referrer";
+    $("#profileButton").appendChild(avatar);
+  } else {
+    $("#profileButton").textContent = label.replace(/^@/, "").charAt(0).toUpperCase();
+  }
+  $("#profileButton").title = label;
   $("#authScreen").classList.add("hidden");
   $("#lobby").classList.remove("hidden");
   setConnection("connected", "Онлайн");
   notify(`Вход выполнен как ${user.username || user.displayName}`);
 }
 
-function showAccountLogin(errorMessage) {
+function showAuthenticationError(errorMessage) {
   token = null;
   user = null;
   localStorage.removeItem("poker_token");
@@ -214,35 +221,6 @@ async function openLinkedRoom() {
     $("#joinForm").dispatchEvent(new Event("submit", { cancelable: true }));
   }
 }
-
-async function submitAccount(path) {
-  const username = $("#accountUsername").value.trim();
-  const password = $("#accountPassword").value;
-  if (!username || !password) return notify("Введите никнейм и пароль");
-  try {
-    const result = await api(`/api/auth/${path}`, {
-      method: "POST",
-      body: JSON.stringify({ username, password })
-    });
-    token = result.token;
-    user = result.user;
-    await finishAuthentication();
-    await openLinkedRoom();
-  } catch (error) {
-    notify(error.message);
-  }
-}
-
-$("#accountForm").addEventListener("submit", event => {
-  event.preventDefault();
-  submitAccount("login");
-});
-
-$("#accountRegister").addEventListener("click", () => submitAccount("register"));
-
-$("#accountUsername").addEventListener("input", event => {
-  event.target.value = event.target.value.replace(/[^a-zA-Z0-9_]/g, "").slice(0, 24);
-});
 
 authenticate().then(() => {
   if (token && user) openLinkedRoom();

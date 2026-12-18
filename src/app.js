@@ -11,7 +11,20 @@ import { errorHandler } from "./middleware/errorHandler.js";
 const app = express();
 app.disable("x-powered-by");
 app.use(helmet({ contentSecurityPolicy: false }));
-app.use(cors({ origin: process.env.ALLOWED_ORIGINS?.split(",") || true, credentials: true }));
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || process.env.TELEGRAM_MINI_APP_ORIGIN || "")
+  .split(",")
+  .map(origin => origin.trim())
+  .filter(Boolean);
+app.use(cors({
+  credentials: true,
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("Origin not allowed"));
+    }
+  }
+}));
 app.use(express.json({ limit: "100kb" }));
 
 app.use("/api", apiRoutes);

@@ -6,8 +6,15 @@ import { initTelegramBot } from "./bot/index.js";
 
 const port = Number(process.env.PORT) || 3000;
 const server = http.createServer(app);
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || process.env.TELEGRAM_MINI_APP_ORIGIN || "")
+  .split(",")
+  .map(origin => origin.trim())
+  .filter(Boolean);
 const io = new Server(server, {
-  cors: { origin: process.env.ALLOWED_ORIGINS?.split(",") || true, credentials: true }
+  cors: {
+    credentials: true,
+    origin: allowedOrigins.length ? allowedOrigins : true
+  }
 });
 
 initSocket(io);

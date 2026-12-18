@@ -44,7 +44,7 @@ async function authenticate() {
       user = result.user;
       await finishAuthentication();
     } catch {
-      showAuthenticationError("Откройте приложение через Telegram");
+      showAccountLogin();
     }
     return;
   }
@@ -61,7 +61,7 @@ async function authenticate() {
     });
   }
   if (!initData) {
-    showAuthenticationError("Telegram initData недоступен");
+    showAccountLogin("Telegram initData недоступен");
     return;
   }
   try {
@@ -111,6 +111,13 @@ function showAuthenticationError(errorMessage) {
   $("#room").classList.add("hidden");
   setConnection("error", "Требуется вход");
   if (errorMessage) $("#authDescription").textContent = errorMessage;
+}
+
+function showAccountLogin(errorMessage) {
+  $("#accountForm").classList.remove("hidden");
+  $("#authDescription").textContent = errorMessage || "Войдите или зарегистрируйтесь";
+  showAuthenticationError(errorMessage);
+  $("#accountForm").classList.remove("hidden");
 }
 
 function cardHtml(card, back = false) {
@@ -240,6 +247,35 @@ async function openLinkedRoom() {
     $("#joinForm").dispatchEvent(new Event("submit", { cancelable: true }));
   }
 }
+
+async function submitAccount(path) {
+  const username = $("#accountUsername").value.trim();
+  const password = $("#accountPassword").value;
+  if (!username || !password) return notify("Введите никнейм и пароль");
+  try {
+    const result = await api(`/api/auth/${path}`, {
+      method: "POST",
+      body: JSON.stringify({ username, password })
+    });
+    token = result.token;
+    user = result.user;
+    await finishAuthentication();
+    await openLinkedRoom();
+  } catch (error) {
+    notify(error.message);
+  }
+}
+
+$("#accountForm").addEventListener("submit", event => {
+  event.preventDefault();
+  submitAccount("login");
+});
+
+$("#accountRegister").addEventListener("click", () => submitAccount("register"));
+
+$("#accountUsername").addEventListener("input", event => {
+  event.target.value = event.target.value.replace(/[^a-zA-Z0-9_]/g, "").slice(0, 24);
+});
 
 authenticate().then(() => {
   if (token && user) openLinkedRoom();

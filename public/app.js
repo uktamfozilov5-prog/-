@@ -74,8 +74,10 @@ async function authenticate() {
     if (token && user) {
       await finishAuthentication();
       await openLinkedRoom();
-    } else {
+    } else if (telegramUser) {
       showAuthenticationError("Ожидание данных Telegram...");
+    } else {
+      showAccountLogin("Войдите или зарегистрируйтесь");
     }
     return;
   }
@@ -129,7 +131,6 @@ function showAuthenticationError(errorMessage) {
 }
 
 function showAccountLogin(errorMessage) {
-  if (window.Telegram?.WebApp) return;
   $("#accountForm").classList.remove("hidden");
   $("#authDescription").textContent = errorMessage || "Войдите или зарегистрируйтесь";
   showAuthenticationError(errorMessage);

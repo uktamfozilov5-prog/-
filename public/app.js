@@ -174,7 +174,7 @@ function render() {
   }
   const waiting = state.phase === "waiting" && state.players.length < 2;
   $("#startGame").disabled = waiting;
-  $("#startGame").textContent = waiting ? "Waiting for 2nd player" : "Start Game";
+  $("#startGame").textContent = waiting ? "Ждём 2-го игрока" : "Начать игру";
   $("#inviteTelegram").classList.toggle("hidden", !waiting);
 }
 

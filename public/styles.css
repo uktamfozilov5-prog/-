@@ -30,5 +30,25 @@ main { min-height:calc(100vh - 74px); }
 @keyframes deal{from{transform:translateY(-30px) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
 @media(max-width:800px){header{padding:0 18px}.lobby{grid-template-columns:1fr;margin:20px auto;width:calc(100% - 24px);padding:34px 24px}.lobby h1{font-size:38px}.game{grid-template-columns:1fr;height:auto}.game-panel{display:none}.table-wrap{height:calc(100vh - 74px);padding:20px 10px 110px}.table{width:94vw}.seat{width:110px}.seat:nth-child(1),.seat:nth-child(5),.seat:nth-child(9){left:-12px}.seat:nth-child(5){right:-12px}.action-bar{width:calc(100% - 20px);justify-content:center}.bet-control{width:110px}}
 @media(max-width:480px){header{height:64px;padding:0 12px}.brand{font-size:11px}.header-actions{gap:8px}.profile-name{max-width:105px;font-size:11px}.auth-screen{width:calc(100% - 20px);margin:24px auto 0;min-height:380px;padding:20px}.auth-card h1{font-size:32px}.lobby{min-height:auto;padding:24px 18px}.lobby h1{font-size:32px}.lobby-actions{padding:20px}.join-row button{width:110px}.table-wrap{height:calc(100dvh - 64px)}.table{width:96vw}.seat{width:96px}.seat-name{font-size:9px}.seat-cards .card{width:28px;height:40px}.action-bar{gap:4px}.action-bar button{height:38px;padding:0 10px;font-size:12px}.bet-control{width:84px}.profile-name:empty{display:none}}
-@media(max-width:800px){.game{display:block;height:calc(100dvh - 64px);overflow-y:auto}.game-panel{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:auto;padding:10px 12px;border-right:0;border-bottom:1px solid rgba(255,255,255,.055)}.room-heading{grid-column:1/-1}.dealer-card{margin:0}.how-to-play{grid-column:1/-1;display:block;max-height:150px;overflow-y:auto;margin:0}.controls{grid-column:1/-1;grid-template-columns:1fr 1fr}.controls button{height:40px}.table-wrap{height:420px;min-height:420px;padding:30px 8px 100px}.action-bar{bottom:10px}}
-.dealer-room-code{margin-left:auto;border:1px solid #5a3030;border-radius:8px;background:#242024;color:#fff;padding:7px 9px;font-size:11px;font-weight:800;letter-spacing:.12em;cursor:pointer}.dealer-card{flex-wrap:nowrap}.dealer-card>div:nth-child(2){min-width:0}
+@media(max-width:800px){
+ header{height:64px;padding:0 12px}
+ .game{display:grid;grid-template-columns:1fr;height:calc(100dvh - 64px);overflow:hidden}
+ .game-panel{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:auto;min-height:0;padding:8px 10px;border-right:0;border-bottom:1px solid rgba(255,255,255,.055)}
+ .room-heading{grid-column:1/-1;height:34px}
+ .dealer-card{grid-column:1/-1;margin:0;height:74px;padding:8px 10px}
+ .dealer-orb{width:42px;height:42px;flex:0 0 42px}
+ .dealer-card>div:nth-child(2){min-width:0;flex:1}
+ .dealer-card>div:nth-child(2) b{font-size:15px}
+ .dealer-card>div:nth-child(2) small{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .dealer-room-code{width:74px;height:38px;margin-left:auto;padding:0;border:1px solid #5a3030;border-radius:8px;background:#242024;color:#fff;font-size:11px;font-weight:800;letter-spacing:.12em;cursor:pointer;flex:0 0 74px}
+ .how-to-play{grid-column:1/-1;height:118px;overflow-y:auto;margin:0;padding:9px 12px}
+ .how-to-play h3{margin:0 0 5px;font-size:12px}
+ .how-to-play h4{margin:6px 0 4px;font-size:11px}
+ .how-to-play ol,.how-to-play ul{font-size:10px;line-height:1.38}
+ .how-to-play li{margin:2px 0}
+ .controls{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+ .controls button{height:42px;padding:0 6px;font-size:11px;white-space:normal;line-height:1.05}
+ .table-wrap{height:auto;min-height:0;padding:16px 8px 82px}
+ .table{width:min(94vw,620px)}
+ .action-bar{width:calc(100% - 16px);bottom:8px;justify-content:center}
+}

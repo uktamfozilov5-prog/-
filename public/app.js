@@ -166,6 +166,10 @@ function escapeHtml(value) {
 
 async function openRoom(code) {
   roomCode = code.toUpperCase();
+  sessionStorage.setItem("poker_room", roomCode);
+  const url = new URL(location.href);
+  url.searchParams.set("room", roomCode);
+  history.replaceState(null, "", url);
   $("#lobby").classList.add("hidden");
   $("#room").classList.remove("hidden");
   await refreshRoom();
@@ -241,9 +245,10 @@ $("#inviteTelegram").addEventListener("click", () => {
 });
 
 async function openLinkedRoom() {
-  const code = new URL(location.href).searchParams.get("room");
+  const code = new URL(location.href).searchParams.get("room") || sessionStorage.getItem("poker_room");
   if (code) {
-    $("#roomCode").value = code;
+    const normalizedCode = code.toUpperCase();
+    $("#roomCode").value = normalizedCode;
     $("#joinForm").dispatchEvent(new Event("submit", { cancelable: true }));
   }
 }

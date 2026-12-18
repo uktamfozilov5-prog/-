@@ -32,7 +32,11 @@ async function api(path, options = {}) {
 }
 
 async function authenticate() {
-  const webApp = window.Telegram?.WebApp;
+  let webApp = window.Telegram?.WebApp;
+  for (let attempt = 0; !webApp && attempt < 20; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 100));
+    webApp = window.Telegram?.WebApp;
+  }
   if (!webApp) {
     try {
       const result = await api("/api/auth/me");

@@ -1,7 +1,8 @@
 import crypto from "node:crypto";
 import { PokerRoom } from "./pokerRoom.js";
 
-const rooms = new Map();
+const rooms = globalThis.__FULLHOUSE_ROOMS__ || new Map();
+globalThis.__FULLHOUSE_ROOMS__ = rooms;
 const ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 
 export function generateRoomCode() {

@@ -11,14 +11,23 @@ import { errorHandler } from "./middleware/errorHandler.js";
 const app = express();
 app.disable("x-powered-by");
 app.use(helmet({ contentSecurityPolicy: false }));
-const allowedOrigins = (process.env.ALLOWED_ORIGINS || process.env.TELEGRAM_MINI_APP_ORIGIN || "")
+const allowedOrigins = [
+  process.env.ALLOWED_ORIGINS,
+  process.env.TELEGRAM_MINI_APP_ORIGIN,
+  process.env.NETLIFY_SITE_URL,
+  process.env.VERCEL_URL,
+  process.env.VERCEL_PROJECT_PRODUCTION_URL
+].join(",")
   .split(",")
   .map(origin => origin.trim())
+  .flatMap(origin => origin ? [origin, origin.startsWith("http") ? origin : `https://${origin}`] : [])
   .filter(Boolean);
 app.use(cors({
   credentials: true,
   origin(origin, callback) {
-    if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+    const normalizedOrigin = origin?.replace(/\/$/, "");
+    const vercelOrigin = normalizedOrigin?.startsWith("https://") && normalizedOrigin.endsWith(".vercel.app");
+    if (!normalizedOrigin || allowedOrigins.length === 0 || allowedOrigins.includes(normalizedOrigin) || vercelOrigin) {
       callback(null, true);
     } else {
       callback(new Error("Origin not allowed"));

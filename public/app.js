@@ -137,7 +137,7 @@ function render() {
   $("#phase").textContent = phaseNames[state.phase] || state.phase;
   $("#dealerComment").textContent = state.winners?.length
     ? `${state.winners.map(w => w.name).join(", ")}: ${state.winners[0].hand}`
-    : state.phase === "waiting" ? "Ждём игроков..." : "Ходите спокойно.";
+    : state.phase === "waiting" ? "Waiting for players..." : "Take your turn.";
 
   $("#seats").innerHTML = state.players.map(player => `
     <div class="seat ${player.folded ? "folded" : ""} ${state.turnPlayerId === player.id ? "current" : ""}">
@@ -155,7 +155,7 @@ function render() {
   }
   const waiting = state.phase === "waiting" && state.players.length < 2;
   $("#startGame").disabled = waiting;
-  $("#startGame").textContent = waiting ? "Ждём второго игрока" : "Начать игру";
+  $("#startGame").textContent = waiting ? "Waiting for 2nd player" : "Start Game";
   $("#copyRoomId").classList.toggle("hidden", !waiting);
   $("#inviteTelegram").classList.toggle("hidden", !waiting);
 }

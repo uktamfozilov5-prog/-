@@ -30,7 +30,7 @@ export class PokerRoom {
     this.dealerIndex = -1;
     this.turnIndex = -1;
     this.roundContribution = 0;
-    this.dealerComment = "Ждём двух реальных игроков";
+    this.dealerComment = "Waiting for two real players";
     this.chat = [];
   }
 
@@ -77,7 +77,7 @@ export class PokerRoom {
     this.postBlind(bb, this.bigBlind);
     this.currentBet = this.bigBlind;
     this.turnIndex = this.nextActive(bb);
-    this.setDealerComment("Раздача началась. Торги: Pre-Flop.");
+    this.setDealerComment("The hand has started. Betting: Pre-Flop.");
   }
 
   postBlind(index, amount) {
@@ -172,15 +172,15 @@ export class PokerRoom {
     if (this.phase === "preflop") {
       this.community.push(this.deck.pop(), this.deck.pop(), this.deck.pop());
       this.phase = "flop";
-      this.setDealerComment("На столе Flop.");
+      this.setDealerComment("The Flop is on the table.");
     } else if (this.phase === "flop") {
       this.community.push(this.deck.pop());
       this.phase = "turn";
-      this.setDealerComment("Карта открыта: Turn.");
+      this.setDealerComment("The Turn is on the table.");
     } else if (this.phase === "turn") {
       this.community.push(this.deck.pop());
       this.phase = "river";
-      this.setDealerComment("River открыт.");
+      this.setDealerComment("The River is on the table.");
     } else {
       return this.finishHand();
     }
@@ -207,7 +207,7 @@ export class PokerRoom {
     this.distributePot(winners);
     this.pot = 0;
     this.phase = "showdown";
-    this.setDealerComment(winners.length === 1 ? `${winners[0].name} забирает банк` : "Банк разделён");
+    this.setDealerComment(winners.length === 1 ? `${winners[0].name} wins the pot` : "The pot is split");
     this.winners = winners.map(winner => ({ id: winner.id, name: winner.name, hand: evaluate([...winner.cards, ...this.community]).name }));
     return this.publicState();
   }
@@ -233,7 +233,7 @@ export class PokerRoom {
 
   setDealerComment(message) {
     this.dealerComment = message;
-    this.chat.push({ from: "ИИ-дилер", text: message, at: Date.now() });
+    this.chat.push({ from: "Baby John", text: message, at: Date.now() });
     if (this.chat.length > 30) this.chat.shift();
   }
 

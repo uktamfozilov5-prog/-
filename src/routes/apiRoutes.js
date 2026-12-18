@@ -6,10 +6,10 @@ const router = Router();
 router.get("/health", (req, res) => res.json({ ok: true }));
 router.get("/auth/me", verifyHttpToken, (req, res) => res.json({ user: req.user }));
 
-router.post("/auth/telegram", (req, res, next) => {
+router.post("/auth/telegram", async (req, res, next) => {
   try {
     const telegramUser = verifyTelegramInitData(String(req.body.initData || ""));
-    const profile = upsertTelegramUser(telegramUser);
+    const profile = await upsertTelegramUser(telegramUser);
     const token = issueToken(profile);
     res.cookie("tg_session", token, {
       httpOnly: true,

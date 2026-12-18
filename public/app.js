@@ -32,7 +32,8 @@ async function api(path, options = {}) {
 }
 
 async function authenticate() {
-  if (!window.Telegram?.WebApp) {
+  const webApp = window.Telegram?.WebApp;
+  if (!webApp) {
     try {
       const result = await api("/api/auth/me");
       token = localStorage.getItem("poker_token");
@@ -43,9 +44,18 @@ async function authenticate() {
     }
     return;
   }
-  window.Telegram.WebApp.ready();
-  window.Telegram.WebApp.expand();
-  const initData = window.Telegram.WebApp.initData;
+  webApp.ready();
+  webApp.expand();
+  const initData = webApp.initData;
+  const telegramUser = webApp.initDataUnsafe?.user;
+  if (telegramUser) {
+    renderProfile({
+      username: telegramUser.username ? `@${telegramUser.username}` : null,
+      first_name: telegramUser.first_name || "",
+      displayName: telegramUser.username ? `@${telegramUser.username}` : [telegramUser.first_name, telegramUser.last_name].filter(Boolean).join(" "),
+      avatarUrl: telegramUser.photo_url || null
+    });
+  }
   if (!initData) {
     showAuthenticationError("Telegram initData недоступен");
     return;
@@ -64,11 +74,20 @@ async function authenticate() {
 async function finishAuthentication() {
   localStorage.setItem("poker_token", token);
   localStorage.setItem("poker_user", JSON.stringify(user));
-  const label = user.username || user.displayName || user.first_name || "Telegram";
+  renderProfile(user);
+  $("#authScreen").classList.add("hidden");
+  $("#lobby").classList.remove("hidden");
+  setConnection("connected", "Онлайн");
+  notify(`Вход выполнен как ${user.username || user.displayName}`);
+}
+
+function renderProfile(profile) {
+  const label = profile.username || profile.displayName || profile.first_name || "Telegram";
+  $("#profileName").textContent = label;
   $("#profileButton").replaceChildren();
-  if (user.avatarUrl) {
+  if (profile.avatarUrl) {
     const avatar = document.createElement("img");
-    avatar.src = user.avatarUrl;
+    avatar.src = profile.avatarUrl;
     avatar.alt = label;
     avatar.referrerPolicy = "no-referrer";
     $("#profileButton").appendChild(avatar);
@@ -76,10 +95,6 @@ async function finishAuthentication() {
     $("#profileButton").textContent = label.replace(/^@/, "").charAt(0).toUpperCase();
   }
   $("#profileButton").title = label;
-  $("#authScreen").classList.add("hidden");
-  $("#lobby").classList.remove("hidden");
-  setConnection("connected", "Онлайн");
-  notify(`Вход выполнен как ${user.username || user.displayName}`);
 }
 
 function showAuthenticationError(errorMessage) {

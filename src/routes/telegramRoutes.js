@@ -10,7 +10,7 @@ router.post("/webhook", async (req, res) => {
     }
   }
   const bot = createTelegramBot();
-  if (!bot) return res.status(503).json({ error: "Telegram bot is not configured" });
+  if (!bot) return res.status(503).json({ error: "Telegram bot token is missing" });
   try {
     await bot.handleUpdate(req.body);
     res.sendStatus(200);

@@ -42,16 +42,21 @@ export function verifySocketToken(token) {
 }
 
 export function verifyTelegramInitData(initData) {
-  if (!process.env.BOT_TOKEN) throw new Error("Telegram bot is not configured");
+  const botToken = String(process.env.BOT_TOKEN || "").trim();
+  if (!botToken) throw new Error("Telegram authentication is unavailable");
   const params = new URLSearchParams(initData);
   const hash = params.get("hash");
   params.delete("hash");
   const entries = [...params.entries()].sort(([a], [b]) => a.localeCompare(b));
   const dataCheckString = entries.map(([key, value]) => `${key}=${value}`).join("\n");
-  const secretKey = crypto.createHmac("sha256", "WebAppData").update(process.env.BOT_TOKEN).digest();
+  const secretKey = crypto.createHmac("sha256", "WebAppData").update(botToken).digest();
   const calculated = crypto.createHmac("sha256", secretKey).update(dataCheckString).digest("hex");
-  if (!hash || Buffer.from(hash).length !== Buffer.from(calculated).length ||
-      !crypto.timingSafeEqual(Buffer.from(hash), Buffer.from(calculated))) {
+  if (!/^[a-f0-9]{64}$/i.test(hash || "")) {
+    throw new Error("Invalid Telegram signature");
+  }
+  const suppliedHash = Buffer.from(hash, "hex");
+  const calculatedHash = Buffer.from(calculated, "hex");
+  if (!crypto.timingSafeEqual(suppliedHash, calculatedHash)) {
     throw new Error("Invalid Telegram signature");
   }
   const authDate = Number(params.get("auth_date"));
@@ -69,14 +74,32 @@ export function verifyTelegramInitData(initData) {
   return user;
 }
 
-export function upsertTelegramUser(user) {
+export async function upsertTelegramUser(user) {
+  let avatarUrl = user.photo_url || null;
+  if (!avatarUrl) {
+    const botToken = String(process.env.BOT_TOKEN || "").trim();
+    if (botToken) {
+      try {
+        const photosResponse = await fetch(`https://api.telegram.org/bot${botToken}/getUserProfilePhotos?user_id=${encodeURIComponent(user.id)}&limit=1`);
+        const photos = await photosResponse.json();
+        const fileId = photos.result?.photos?.[0]?.[0]?.file_id;
+        if (fileId) {
+          const fileResponse = await fetch(`https://api.telegram.org/bot${botToken}/getFile?file_id=${encodeURIComponent(fileId)}`);
+          const file = await fileResponse.json();
+          if (file.result?.file_path) {
+            avatarUrl = `https://api.telegram.org/file/bot${botToken}/${file.result.file_path}`;
+          }
+        }
+      } catch {}
+    }
+  }
   const profile = {
     id: `tg:${user.id}`,
     telegramId: String(user.id),
     first_name: user.first_name || "",
     username: user.username ? `@${user.username}` : null,
     displayName: user.username ? `@${user.username}` : [user.first_name, user.last_name].filter(Boolean).join(" ") || "Telegram player",
-    avatarUrl: user.photo_url || null,
+    avatarUrl,
     provider: "telegram",
     name: user.username ? `@${user.username}` : [user.first_name, user.last_name].filter(Boolean).join(" ") || "Telegram player"
   };

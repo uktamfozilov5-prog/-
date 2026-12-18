@@ -33,11 +33,20 @@ async function api(path, options = {}) {
 
 async function authenticate() {
   let webApp = window.Telegram?.WebApp;
-  for (let attempt = 0; !webApp && attempt < 20; attempt++) {
+  for (let attempt = 0; !webApp && attempt < 40; attempt++) {
     await new Promise(resolve => setTimeout(resolve, 100));
     webApp = window.Telegram?.WebApp;
   }
   if (!webApp) {
+    if (token && user) {
+      try {
+        const result = await api("/api/auth/me");
+        user = result.user;
+        await finishAuthentication();
+        await openLinkedRoom();
+        return;
+      } catch {}
+    }
     try {
       const result = await api("/api/auth/me");
       token = localStorage.getItem("poker_token");
@@ -50,6 +59,7 @@ async function authenticate() {
   }
   webApp.ready();
   webApp.expand();
+  $("#accountForm").classList.add("hidden");
   const initData = webApp.initData;
   const telegramUser = webApp.initDataUnsafe?.user;
   if (telegramUser) {
@@ -61,7 +71,12 @@ async function authenticate() {
     });
   }
   if (!initData) {
-    showAccountLogin("Telegram initData недоступен");
+    if (token && user) {
+      await finishAuthentication();
+      await openLinkedRoom();
+    } else {
+      showAuthenticationError("Ожидание данных Telegram...");
+    }
     return;
   }
   try {
@@ -114,6 +129,7 @@ function showAuthenticationError(errorMessage) {
 }
 
 function showAccountLogin(errorMessage) {
+  if (window.Telegram?.WebApp) return;
   $("#accountForm").classList.remove("hidden");
   $("#authDescription").textContent = errorMessage || "Войдите или зарегистрируйтесь";
   showAuthenticationError(errorMessage);
@@ -167,6 +183,7 @@ function escapeHtml(value) {
 async function openRoom(code) {
   roomCode = code.toUpperCase();
   sessionStorage.setItem("poker_room", roomCode);
+  localStorage.setItem("poker_room", roomCode);
   const url = new URL(location.href);
   url.searchParams.set("room", roomCode);
   history.replaceState(null, "", url);
@@ -245,7 +262,7 @@ $("#inviteTelegram").addEventListener("click", () => {
 });
 
 async function openLinkedRoom() {
-  const code = new URL(location.href).searchParams.get("room") || sessionStorage.getItem("poker_room");
+  const code = new URL(location.href).searchParams.get("room") || sessionStorage.getItem("poker_room") || localStorage.getItem("poker_room");
   if (code) {
     const normalizedCode = code.toUpperCase();
     $("#roomCode").value = normalizedCode;

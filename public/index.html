@@ -2,110 +2,150 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <title>FullHouse X</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070505">
+  <meta name="description" content="FullHouse X — Texas Hold'em с друзьями в Telegram. Колесо Фортуны, приватные столы, игра в реальном времени.">
+  <title>FullHouse X — покер с друзьями</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ef4444'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23ffffff'%3E♠%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
-  <div class="ambient"></div>
-  <header>
-    <div class="brand"><span class="brand-mark">♠</span><span>FULLHOUSE <b>X</b></span></div>
-    <div class="header-actions">
-      <span id="connection" class="status connecting"><i></i>Подключение</span>
-      <span id="profileName" class="profile-name"></span>
-      <button id="profileButton" class="avatar" aria-label="Профиль">P</button>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/" id="brandLink"><span class="brand-mark">♠</span><span>FULLHOUSE <b>X</b></span></a>
+    <div class="top-actions">
+      <span id="connection" class="status"><i></i><span>Подключение</span></span>
+      <button id="balanceChip" class="balance-chip hidden" type="button" title="Счёт фишек"><span class="chip-icon"></span><b id="balanceValue">0</b></button>
+      <button id="profileButton" class="avatar" type="button" aria-label="Профиль">?</button>
     </div>
   </header>
 
   <main>
-    <section id="authScreen" class="auth-screen panel">
-      <div class="auth-card">
-        <img id="siteLogo" class="auth-logo" src="/Gemini_Generated_Image_d73f165582c1ac20.png" alt="Логотип FullHouse X">
-        <p class="eyebrow">FULLHOUSE X</p>
-        <h1>Вход в FullHouse X</h1>
-        <p id="authDescription">Авторизация через Telegram...</p>
-        <form id="accountForm" class="account-form">
-          <input id="accountUsername" type="text" maxlength="24" minlength="3" placeholder="Никнейм" autocomplete="username" required>
-          <input id="accountPassword" type="password" maxlength="64" minlength="6" placeholder="Пароль" autocomplete="current-password" required>
-          <div class="account-actions">
-            <button id="accountRegister" type="button" class="secondary">Регистрация</button>
-            <button type="submit" class="primary">Войти</button>
+    <!-- AUTH -->
+    <section id="authScreen" class="screen auth hidden">
+      <div class="auth-card glass">
+        <img class="auth-logo" src="/Gemini_Generated_Image_d73f165582c1ac20.png" alt="FullHouse X">
+        <p class="eyebrow">ПОКЕР С ДРУЗЬЯМИ</p>
+        <h1>Добро пожаловать<br>в <span class="accent">FullHouse X</span></h1>
+        <p id="authDescription" class="muted">Войдите или создайте аккаунт — 5 000 фишек в подарок.</p>
+        <form id="accountForm" class="account-form" autocomplete="on">
+          <label class="field"><span>Никнейм</span><input id="accountUsername" type="text" maxlength="24" minlength="3" placeholder="poker_king" autocomplete="username" required></label>
+          <label class="field"><span>Пароль</span><input id="accountPassword" type="password" maxlength="64" minlength="6" placeholder="••••••" autocomplete="current-password" required></label>
+          <div class="row-2">
+            <button id="accountRegister" type="button" class="btn ghost">Регистрация</button>
+            <button type="submit" class="btn primary">Войти</button>
           </div>
         </form>
       </div>
     </section>
 
-    <section id="lobby" class="lobby panel hidden">
-      <div class="lobby-copy">
+    <!-- LOBBY -->
+    <section id="lobby" class="screen lobby hidden">
+      <div class="lobby-hero">
         <p class="eyebrow">PRIVATE TEXAS HOLD'EM</p>
-        <h1>Собери друзей за<br><span>чёрно-красным столом</span></h1>
-        <p>Приватные комнаты Texas Hold'em. За столом только реальные игроки.</p>
+        <h1>Собери друзей<br>за <span class="accent">красным сукном</span></h1>
+        <p class="muted">Приватные столы, игра в реальном времени и Колесо Фортуны с бесплатными фишками.</p>
+
+        <div class="lobby-grid">
+          <div class="glass panel create-panel">
+            <h2>Новый стол</h2>
+            <div class="presets" id="presets">
+              <button type="button" class="preset active" data-sb="5" data-bb="10" data-stack="1000"><b>Дружеский</b><small>5/10 · 1 000</small></button>
+              <button type="button" class="preset" data-sb="25" data-bb="50" data-stack="5000"><b>Серьёзный</b><small>25/50 · 5 000</small></button>
+              <button type="button" class="preset" data-sb="100" data-bb="200" data-stack="20000"><b>Хайроллер</b><small>100/200 · 20 000</small></button>
+            </div>
+            <label class="field inline"><span>Мест за столом</span>
+              <select id="maxPlayers"><option>2</option><option>4</option><option selected>6</option><option>9</option></select>
+            </label>
+            <button id="createRoom" class="btn primary block">Создать стол</button>
+          </div>
+
+          <div class="glass panel join-panel">
+            <h2>Войти по коду</h2>
+            <form id="joinForm" class="join-row">
+              <input id="roomCode" type="text" maxlength="6" placeholder="KMPQXZ" aria-label="Код комнаты" autocomplete="off" spellcheck="false">
+              <button type="submit" class="btn ghost">Войти</button>
+            </form>
+            <p class="muted small">6 латинских букв — их показывает создатель стола.</p>
+          </div>
+        </div>
       </div>
-      <div class="lobby-actions">
-        <button id="createRoom" class="primary">Создать комнату</button>
-        <form id="joinForm" class="join-row">
-          <input id="roomCode" type="text" value="" maxlength="6" placeholder="КОД КОМНАТЫ" aria-label="Код комнаты" autocomplete="off">
-          <button type="submit">Войти по ID</button>
-        </form>
-      </div>
+
+      <aside class="glass fortune">
+        <div class="fortune-head">
+          <div><p class="eyebrow">КОЛЕСО</p><h2>Фортуна</h2></div>
+          <span class="fortune-balance"><span class="chip-icon"></span><b id="fortuneBalance">0</b></span>
+        </div>
+        <div class="wheel-wrap">
+          <div class="wheel-pointer" aria-hidden="true"></div>
+          <svg id="wheel" class="wheel" viewBox="-110 -110 220 220" role="img" aria-label="Колесо Фортуны"></svg>
+          <button id="spinButton" class="wheel-hub" type="button">КРУТИТЬ</button>
+        </div>
+        <p id="fortuneStatus" class="fortune-status">Бесплатный спин каждые 4 часа</p>
+      </aside>
     </section>
 
-    <section id="room" class="game hidden">
-      <aside class="game-panel">
-        <div class="room-heading">
-          <div><small>КОМНАТА</small><strong id="roomCodeLabel">АКТИВНА</strong></div>
-          <button id="copyInvite" title="Скопировать приглашение">↗</button>
+    <!-- TABLE -->
+    <section id="room" class="screen room hidden">
+      <aside class="side glass">
+        <div class="room-head">
+          <div><small>СТОЛ</small><button id="roomCodeLabel" class="room-code" type="button" title="Скопировать код">——————</button></div>
+          <div class="blinds"><small>БЛАЙНДЫ</small><b id="blindsLabel">—</b></div>
         </div>
         <div class="dealer-card">
-          <div class="dealer-orb">AI</div>
-          <div><b>Baby John</b><small id="dealerComment">Waiting for players...</small></div>
-          <button id="dealerRoomCode" class="dealer-room-code" type="button" title="Копировать код комнаты" hidden></button>
+          <div class="dealer-orb">BJ</div>
+          <div class="dealer-text"><b>Baby John</b><small>дилер</small></div>
         </div>
-        <div class="how-to-play">
-          <h3>Как играть</h3>
-          <ol>
-            <li>Нажмите «Начать игру», когда за столом минимум два игрока.</li>
-            <li>Получите две карты. На столе по очереди открываются общие карты.</li>
-            <li>Делайте ход только во время своей очереди.</li>
-          </ol>
-          <h4>Что означает ход</h4>
-          <ul>
-            <li><b>Фолд</b> — сбросить карты и выйти из текущей раздачи.</li>
-            <li><b>Чек</b> — пропустить ход без ставки, если ставка уже уравнена.</li>
-            <li><b>Колл</b> — поставить столько же фишек, сколько соперник.</li>
-            <li><b>Рейз</b> — повысить ставку соперника.</li>
-            <li><b>Банк</b> — фишки, которые заберёт победитель раздачи.</li>
-          </ul>
-        </div>
-        <div class="controls">
-          <button id="leaveRoom" class="secondary">В главное меню</button>
-          <button id="startGame" class="primary">Начать игру</button>
-          <button id="inviteTelegram" class="secondary">Пригласить в Telegram</button>
+        <ol id="chatLog" class="chat-log" aria-live="polite"></ol>
+        <div class="side-actions">
+          <button id="startGame" class="btn primary block">Начать раздачу</button>
+          <button id="rebuyButton" class="btn ghost block hidden">Докупиться</button>
+          <div class="row-2">
+            <button id="inviteTelegram" class="btn ghost">Пригласить</button>
+            <button id="leaveRoom" class="btn ghost">Выйти</button>
+          </div>
         </div>
       </aside>
 
-      <div class="table-wrap">
-        <div class="table">
-          <div class="rail"></div>
-          <div class="table-content">
-            <div id="phase" class="phase">PRE-FLOP</div>
+      <div class="table-area">
+        <div class="table" id="table">
+          <div class="felt">
+            <div class="felt-logo">FULLHOUSE <b>X</b></div>
+            <div id="phase" class="phase">ОЖИДАНИЕ</div>
             <div id="community" class="community"></div>
-            <div class="pot"><small>БАНК</small><strong id="pot">0</strong></div>
-            <div id="seats" class="seats"></div>
+            <div class="pot" id="potBox"><span class="chip-stack"></span><b id="pot">0</b></div>
+            <div id="handBanner" class="hand-banner" aria-live="polite"></div>
+          </div>
+          <div id="seats" class="seats"></div>
+        </div>
+
+        <div id="actionBar" class="action-bar glass hidden">
+          <div class="action-main">
+            <button data-action="fold" class="btn danger" title="F">Фолд</button>
+            <button id="checkCall" data-action="check" class="btn ghost" title="C">Чек</button>
+            <button id="raiseButton" data-action="raise" class="btn primary" title="R">Рейз <b id="raiseLabel">0</b></button>
+          </div>
+          <div class="raise-row">
+            <button type="button" class="quick" data-size="min">Мин</button>
+            <button type="button" class="quick" data-size="half">½ банка</button>
+            <button type="button" class="quick" data-size="pot">Банк</button>
+            <button type="button" class="quick allin" data-size="max">Олл-ин</button>
+            <input id="betAmount" type="range" min="0" max="0" value="0" aria-label="Размер ставки">
           </div>
         </div>
-        <div id="actionBar" class="action-bar hidden">
-          <button data-action="fold" class="secondary">Фолд</button>
-          <button id="checkCall" data-action="check" class="secondary">Чек</button>
-          <label class="bet-control"><input id="betAmount" type="range" min="10" max="500" value="50"><b id="betValue">50</b></label>
-          <button data-action="raise" class="primary">Рейз</button>
-        </div>
+        <div id="waitBar" class="wait-bar glass hidden"></div>
       </div>
     </section>
   </main>
 
-  <div id="toast" class="toast"></div>
-  <script src="/app.js"></script>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="confetti" class="confetti" aria-hidden="true"></div>
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/app.js" defer></script>
 </body>
 </html>

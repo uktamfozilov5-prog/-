@@ -74,35 +74,34 @@ export function verifyTelegramInitData(initData) {
   return user;
 }
 
+// Avatars are served through /api/telegram/avatar/:id so the bot token never reaches the browser.
 export async function upsertTelegramUser(user) {
-  let avatarUrl = user.photo_url || null;
-  if (!avatarUrl) {
-    const botToken = String(process.env.BOT_TOKEN || "").trim();
-    if (botToken) {
-      try {
-        const photosResponse = await fetch(`https://api.telegram.org/bot${botToken}/getUserProfilePhotos?user_id=${encodeURIComponent(user.id)}&limit=1`);
-        const photos = await photosResponse.json();
-        const fileId = photos.result?.photos?.[0]?.[0]?.file_id;
-        if (fileId) {
-          const fileResponse = await fetch(`https://api.telegram.org/bot${botToken}/getFile?file_id=${encodeURIComponent(fileId)}`);
-          const file = await fileResponse.json();
-          if (file.result?.file_path) {
-            avatarUrl = `https://api.telegram.org/file/bot${botToken}/${file.result.file_path}`;
-          }
-        }
-      } catch {}
-    }
-  }
+  const name = user.username ? `@${user.username}` : [user.first_name, user.last_name].filter(Boolean).join(" ") || "Telegram player";
   const profile = {
     id: `tg:${user.id}`,
     telegramId: String(user.id),
     first_name: user.first_name || "",
     username: user.username ? `@${user.username}` : null,
-    displayName: user.username ? `@${user.username}` : [user.first_name, user.last_name].filter(Boolean).join(" ") || "Telegram player",
-    avatarUrl,
-    provider: "telegram",
-    name: user.username ? `@${user.username}` : [user.first_name, user.last_name].filter(Boolean).join(" ") || "Telegram player"
+    displayName: name,
+    name,
+    avatarUrl: user.photo_url || (process.env.BOT_TOKEN ? `/api/telegram/avatar/${user.id}` : null),
+    provider: "telegram"
   };
   telegramUsers.set(profile.id, profile);
   return profile;
+}
+
+export async function fetchTelegramAvatar(telegramId) {
+  const botToken = String(process.env.BOT_TOKEN || "").trim();
+  if (!botToken || !/^\d+$/.test(String(telegramId))) return null;
+  const api = method => `https://api.telegram.org/bot${botToken}/${method}`;
+  const photos = await fetch(`${api("getUserProfilePhotos")}?user_id=${telegramId}&limit=1`).then(r => r.json());
+  const sizes = photos.result?.photos?.[0];
+  const fileId = sizes?.[Math.min(1, sizes.length - 1)]?.file_id;
+  if (!fileId) return null;
+  const file = await fetch(`${api("getFile")}?file_id=${encodeURIComponent(fileId)}`).then(r => r.json());
+  if (!file.result?.file_path) return null;
+  const image = await fetch(`https://api.telegram.org/file/bot${botToken}/${file.result.file_path}`);
+  if (!image.ok) return null;
+  return { type: image.headers.get("content-type") || "image/jpeg", body: Buffer.from(await image.arrayBuffer()) };
 }

@@ -39,7 +39,7 @@ export function createAccount(username, password) {
 export function loginAccount(username, password) {
   const normalized = normalizeUsername(username);
   const account = accounts.get(normalized);
-  if (!account) throw Object.assign(new Error("Никнейм или пароль неверны"), { status: 401 });
+  if (!account || typeof password !== "string") throw Object.assign(new Error("Никнейм или пароль неверны"), { status: 401 });
   const passwordHash = crypto.pbkdf2Sync(password, account.salt, 120000, 32, "sha256").toString("hex");
   if (!crypto.timingSafeEqual(Buffer.from(passwordHash, "hex"), Buffer.from(account.passwordHash, "hex"))) {
     throw Object.assign(new Error("Никнейм или пароль неверны"), { status: 401 });

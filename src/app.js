@@ -45,6 +45,8 @@ app.use("/api", (req, res) => res.status(404).json({ error: "Not found" }));
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 app.use(express.static(path.resolve(__dirname, "../public"), { maxAge: "1h", setHeaders(res, file) { if (/\.(html|js|css)$/.test(file)) res.setHeader("Cache-Control", "no-cache"); } }));
+// On serverless hosts there is no Socket.IO server; answer 404 so the client falls back to polling.
+app.get("/socket.io/*", (req, res) => res.sendStatus(404));
 app.get("*", (req, res) => {
   res.sendFile(path.resolve(__dirname, "../public/index.html"));
 });
